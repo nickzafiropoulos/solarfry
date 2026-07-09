@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solar Fry — Decking Egg Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --deck: #2b2e2c;        /* weathered decking charcoal */
+    --deck-2: #3a3e3b;
+    --eggwhite: #f6f1e4;    /* albumen cream */
+    --yolk: #f5a623;        /* the star */
+    --yolk-deep: #e07b1a;
+    --teal: #3d8a96;        /* the pan handle + rug ferns */
+    --teal-soft: #6fb0ba;
+    --iron: #17181a;        /* cast iron */
+    --danger: #d24c2e;
+    --radius: 18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:
+      repeating-linear-gradient(90deg, var(--deck) 0 46px, #212422 46px 47px, var(--deck-2) 47px 93px, #222522 93px 94px),
+      var(--deck);
+    color:var(--eggwhite);
+    font-family:'Bricolage Grotesque', system-ui, sans-serif;
+    min-height:100vh;
+    padding-bottom:80px;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace}
+
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+
+  /* ---------- HERO ---------- */
+  header{padding:44px 0 26px;text-align:center;position:relative;overflow:hidden}
+  .sun{
+    width:120px;height:120px;border-radius:50%;
+    background:radial-gradient(circle at 38% 34%, #ffd977, var(--yolk) 55%, var(--yolk-deep));
+    margin:0 auto 18px;position:relative;
+    box-shadow:0 0 60px 18px rgba(245,166,35,.35), 0 0 140px 50px rgba(245,166,35,.12);
+    animation:pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse{50%{box-shadow:0 0 80px 26px rgba(245,166,35,.45), 0 0 160px 64px rgba(245,166,35,.16)}}
+  @media (prefers-reduced-motion: reduce){.sun{animation:none}}
+  h1{font-size:clamp(2.2rem,7vw,3.4rem);font-weight:800;letter-spacing:-.02em;line-height:1;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+  h1 span{color:var(--yolk);text-shadow:0 0 26px rgba(245,166,35,.45)}
+  .tagline{margin-top:10px;color:var(--teal-soft);font-size:1.02rem;font-weight:500}
+  .heat-banner{
+    margin:22px auto 0;display:inline-flex;align-items:center;gap:10px;
+    background:rgba(210,76,46,.14);border:1px solid rgba(210,76,46,.5);
+    padding:8px 16px;border-radius:999px;font-size:.85rem;color:#f0a48e;
+  }
+  .heat-banner .dot{width:9px;height:9px;border-radius:50%;background:var(--danger);animation:blink 1.4s infinite}
+  @keyframes blink{50%{opacity:.25}}
+
+  /* ---------- CARDS ---------- */
+  section{
+    background:rgba(23,24,26,.82);
+    border:1px solid rgba(246,241,228,.09);
+    border-radius:var(--radius);
+    padding:24px;margin-top:22px;
+    backdrop-filter:blur(4px);
+  }
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
+  h2{font-size:1.2rem;font-weight:700}
+  .eyebrow{font-family:'IBM Plex Mono',monospace;font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;color:var(--teal-soft)}
+
+  /* ---------- PREP ---------- */
+  .check{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;cursor:pointer;transition:background .15s;user-select:none}
+  .check:hover{background:rgba(246,241,228,.05)}
+  .check input{display:none}
+  .box{
+    width:22px;height:22px;border-radius:7px;border:2px solid var(--teal);flex-shrink:0;
+    display:grid;place-items:center;transition:all .18s;
+  }
+  .check input:checked + .box{background:var(--yolk);border-color:var(--yolk)}
+  .check input:checked + .box::after{content:'✓';color:var(--iron);font-weight:800;font-size:.8rem}
+  .check input:checked ~ .lbl{opacity:.45;text-decoration:line-through}
+  .lbl{transition:opacity .18s}
+  .lbl small{display:block;color:var(--teal-soft);font-size:.78rem;margin-top:1px}
+  .prep-progress{height:6px;border-radius:99px;background:rgba(246,241,228,.1);margin-top:14px;overflow:hidden}
+  .prep-progress i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--yolk));width:0%;transition:width .35s;border-radius:99px}
+
+  /* ---------- TEMP ---------- */
+  .temp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.temp-grid{grid-template-columns:1fr}}
+  .temp-input{background:rgba(246,241,228,.06);border:1px solid rgba(246,241,228,.12);border-radius:14px;padding:12px 14px}
+  .temp-input label{font-size:.78rem;color:var(--teal-soft);display:block;margin-bottom:4px;font-weight:600}
+  .temp-row{display:flex;gap:8px;align-items:center}
+  input[type=number]{
+    width:100%;background:transparent;border:none;outline:none;color:var(--eggwhite);
+    font-family:'IBM Plex Mono',monospace;font-size:1.7rem;font-weight:600;
+  }
+  .unit{color:var(--yolk);font-family:'IBM Plex Mono',monospace;font-size:1.1rem}
+  button.log{
+    background:var(--yolk);color:var(--iron);border:none;border-radius:12px;
+    font-family:inherit;font-weight:700;font-size:.95rem;padding:12px 22px;cursor:pointer;
+    width:100%;margin-top:10px;transition:transform .12s, background .15s;
+  }
+  button.log:hover{background:#ffbc45;transform:translateY(-1px)}
+  button.log:active{transform:translateY(0)}
+  .verdict{
+    margin-top:10px;padding:11px 14px;border-radius:12px;font-size:.9rem;line-height:1.45;
+    background:rgba(61,138,150,.12);border:1px solid rgba(61,138,150,.4);
+  }
+  .verdict.hot{background:rgba(210,76,46,.13);border-color:rgba(210,76,46,.5)}
+  .verdict b{color:var(--yolk)}
+  #tempChart{width:100%;height:130px;margin-top:12px;display:none}
+  #tempChart.has-data{display:block}
+  .chart-empty{color:rgba(246,241,228,.35);font-size:.85rem;text-align:center;padding:14px 0 2px}
+
+  /* ---------- FRY TIMER + EGG SIGNATURE ---------- */
+  .fry-stage{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+  .egg-viz{width:190px;height:190px;flex-shrink:0;margin:0 auto}
+  .fry-info{flex:1;min-width:220px}
+  .timer{font-family:'IBM Plex Mono',monospace;font-size:2.8rem;font-weight:600;letter-spacing:.02em}
+  .phase{margin-top:6px;color:var(--teal-soft);font-weight:600;min-height:1.4em}
+  .phase-track{display:flex;gap:6px;margin-top:14px}
+  .phase-track i{flex:1;height:5px;border-radius:99px;background:rgba(246,241,228,.12);transition:background .3s}
+  .phase-track i.on{background:var(--yolk)}
+  .btn-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .btn{
+    border:1.5px solid var(--teal);background:transparent;color:var(--eggwhite);
+    border-radius:12px;padding:11px 20px;font-family:inherit;font-weight:700;font-size:.92rem;
+    cursor:pointer;transition:all .15s;
+  }
+  .btn:hover{background:rgba(61,138,150,.18)}
+  .btn.primary{background:var(--yolk);border-color:var(--yolk);color:var(--iron)}
+  .btn.primary:hover{background:#ffbc45}
+  .fry-note{margin-top:14px;font-size:.85rem;color:rgba(246,241,228,.55);line-height:1.5}
+
+  /* ---------- PHOTOS ---------- */
+  .photo-drop{
+    border:2px dashed rgba(61,138,150,.55);border-radius:14px;padding:26px;text-align:center;
+    cursor:pointer;transition:all .15s;color:var(--teal-soft);font-weight:600;
+  }
+  .photo-drop:hover, .photo-drop:focus-visible, .photo-drop.dragging{background:rgba(61,138,150,.09);border-color:var(--teal-soft);outline:none}
+  .sr-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .photo-status{margin-top:10px;font-size:.82rem;color:var(--teal-soft);min-height:1.2em}
+  .photo-status.err{color:#f0a48e}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;margin-top:16px}
+  .shot{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:1;border:1px solid rgba(246,241,228,.12)}
+  .shot img{width:100%;height:100%;object-fit:cover;display:block}
+  .shot .stamp{
+    position:absolute;bottom:0;left:0;right:0;padding:5px 8px;
+    background:linear-gradient(transparent,rgba(0,0,0,.8));
+    font-family:'IBM Plex Mono',monospace;font-size:.66rem;color:var(--eggwhite);
+  }
+
+  /* ---------- LOG ---------- */
+  .log-list{list-style:none;display:flex;flex-direction:column;gap:8px;max-height:220px;overflow-y:auto}
+  .log-list li{
+    display:flex;gap:12px;align-items:baseline;font-size:.86rem;
+    padding:9px 12px;border-radius:10px;background:rgba(246,241,228,.045);
+  }
+  .log-list .t{font-family:'IBM Plex Mono',monospace;color:var(--teal-soft);font-size:.74rem;flex-shrink:0}
+  footer{text-align:center;margin-top:40px;color:rgba(246,241,228,.35);font-size:.8rem}
+  footer b{color:var(--yolk)}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="sun" aria-hidden="true"></div>
+  <h1>Solar <span>Fry</span></h1>
+  <p class="tagline">Heatwave egg-frying telemetry for the decking</p>
+  <div class="heat-banner"><span class="dot"></span> HEATWAVE CONDITIONS DETECTED — PROCEED WITH EGG</div>
+</header>
+
+<div class="wrap">
+
+  <!-- PREP -->
+  <section>
+    <div class="sec-head">
+      <h2>Prep checklist</h2>
+      <span class="eyebrow" id="prepCount">0 / 6</span>
+    </div>
+    <div id="prepList"></div>
+    <div class="prep-progress"><i id="prepBar"></i></div>
+  </section>
+
+  <!-- TEMPERATURE -->
+  <section>
+    <div class="sec-head">
+      <h2>Temperature telemetry</h2>
+      <span class="eyebrow">Log readings over time</span>
+    </div>
+    <div class="temp-grid">
+      <div class="temp-input">
+        <label for="panTemp">Pan surface</label>
+        <div class="temp-row"><input type="number" id="panTemp" placeholder="—" inputmode="decimal"><span class="unit">°C</span></div>
+      </div>
+      <div class="temp-input">
+        <label for="airTemp">Ambient (in the shade, be honest)</label>
+        <div class="temp-row"><input type="number" id="airTemp" placeholder="—" inputmode="decimal"><span class="unit">°C</span></div>
+      </div>
+    </div>
+    <button class="log" id="logTemp">Log reading</button>
+    <div class="verdict" id="verdict">Awaiting first reading. For reference: egg whites begin to set at <b>63°C</b>, and fully coagulate around <b>80°C</b>. Your pan has a long way to go — or does it?</div>
+    <canvas id="tempChart" width="700" height="130"></canvas>
+    <div class="chart-empty" id="chartEmpty">Pan temperature will plot here as you log readings</div>
+  </section>
+
+  <!-- FRY TIMER -->
+  <section>
+    <div class="sec-head">
+      <h2>The fry</h2>
+      <span class="eyebrow" id="fryState">Standing by</span>
+    </div>
+    <div class="fry-stage">
+      <svg class="egg-viz" viewBox="0 0 200 200" aria-label="Egg cooking visualisation">
+        <!-- pan -->
+        <circle cx="100" cy="100" r="92" fill="#17181a"/>
+        <circle cx="100" cy="100" r="92" fill="none" stroke="#3d8a96" stroke-width="4"/>
+        <circle cx="100" cy="100" r="80" fill="#1f2022"/>
+        <!-- oil sheen -->
+        <ellipse cx="90" cy="88" rx="55" ry="40" fill="#2a2c2e" opacity="0.8"/>
+        <!-- egg white: opacity animates with progress -->
+        <path id="eggWhite" d="M100,42 C138,40 162,68 158,100 C155,132 138,158 102,158 C64,158 40,134 44,98 C48,64 66,44 100,42 Z"
+              fill="#f6f1e4" opacity="0.06"/>
+        <!-- yolk -->
+        <circle id="eggYolk" cx="98" cy="97" r="24" fill="#f5a623" opacity="0.35"/>
+        <circle cx="90" cy="89" r="7" fill="#ffd977" opacity="0.5"/>
+        <!-- sizzle bubbles -->
+        <g id="sizzle" opacity="0">
+          <circle cx="60" cy="70" r="2.5" fill="#fff" opacity=".7"/>
+          <circle cx="145" cy="80" r="2" fill="#fff" opacity=".6"/>
+          <circle cx="70" cy="135" r="2.2" fill="#fff" opacity=".65"/>
+          <circle cx="135" cy="130" r="2.6" fill="#fff" opacity=".7"/>
+        </g>
+      </svg>
+      <div class="fry-info">
+        <div class="timer mono" id="timer">00:00</div>
+        <div class="phase" id="phaseLabel">Crack when ready. The decking is watching.</div>
+        <div class="phase-track" id="phaseTrack">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="startBtn">Crack the egg</button>
+          <button class="btn" id="resetBtn">Reset</button>
+        </div>
+        <p class="fry-note" id="fryNote">Phases: Sizzle check → Whites clouding → Edges setting → Verdict. A pavement-fried egg typically needs a surface of 70°C+ — most UK decking peaks around 50–60°C, so manage your eggspectations.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PHOTOS -->
+  <section>
+    <div class="sec-head">
+      <h2>Progress photos</h2>
+      <span class="eyebrow" id="shotCount">0 shots</span>
+    </div>
+    <div class="photo-drop" id="photoDrop" role="button" tabindex="0" aria-label="Add a progress photo">
+      📸 Tap to add a progress shot — or drag &amp; drop / paste an image<br>
+      <small style="font-weight:400;font-size:.78rem">Timestamped against the fry clock</small>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" multiple class="sr-input" aria-hidden="true" tabindex="-1">
+    <div class="photo-status" id="photoStatus"></div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <!-- EVENT LOG -->
+  <section>
+    <div class="sec-head">
+      <h2>Fry log</h2>
+      <button class="btn" id="copyLog" style="padding:7px 14px;font-size:.8rem">Copy summary</button>
+    </div>
+    <ul class="log-list" id="logList">
+      <li><span class="t mono">--:--</span><span>Session initialised. Oil is in the pan. Science awaits.</span></li>
+    </ul>
+  </section>
+
+  <footer>Built for one very specific heatwave experiment. <b>No hens were consulted.</b></footer>
+</div>
+
+<script>
+// ---------- STATE ----------
+const state = {
+  prep: 0,
+  temps: [],          // {t: seconds-from-epoch, pan, air}
+  fryStart: null,
+  frying: false,
+  elapsed: 0,
+  shots: 0,
+  events: []
+};
+
+const $ = id => document.getElementById(id);
+const now = () => new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+function addLog(msg){
+  state.events.push({time: now(), msg});
+  const li = document.createElement('li');
+  li.innerHTML = '<span class="t mono">'+now()+'</span><span>'+msg+'</span>';
+  $('logList').prepend(li);
+}
+
+// ---------- PREP ----------
+const prepItems = [
+  ['Cast iron pan on the decking', 'Teal-handled preferred, obviously'],
+  ['Oil added and pooling nicely', 'A thin, even layer — this is science'],
+  ['Egg at ambient temperature', 'It has been sunbathing too'],
+  ['Sun cream applied (to you, not the egg)', 'Factor 30 minimum in these conditions'],
+  ['Cold drink within reach', 'Hydration protocol active'],
+  ['Realistic eggspectations set', 'Decking is not a griddle. Yet.']
+];
+prepItems.forEach(([label, sub], i) => {
+  const el = document.createElement('label');
+  el.className = 'check';
+  el.innerHTML = '<input type="checkbox" data-i="'+i+'"><span class="box"></span><span class="lbl">'+label+'<small>'+sub+'</small></span>';
+  $('prepList').appendChild(el);
+});
+$('prepList').addEventListener('change', () => {
+  const done = $('prepList').querySelectorAll('input:checked').length;
+  $('prepCount').textContent = done + ' / ' + prepItems.length;
+  $('prepBar').style.width = (done/prepItems.length*100) + '%';
+  if (done === prepItems.length) addLog('Prep complete. All systems go. 🍳');
+});
+
+// ---------- TEMPERATURE ----------
+$('logTemp').addEventListener('click', () => {
+  const pan = parseFloat($('panTemp').value);
+  const air = parseFloat($('airTemp').value);
+  if (isNaN(pan)) { $('verdict').innerHTML = 'Need a <b>pan surface</b> reading at minimum — point a thermometer at it (or make an educated guess and own it).'; return; }
+  state.temps.push({t: Date.now(), pan, air: isNaN(air)?null:air});
+  addLog('Reading logged: pan '+pan+'°C' + (isNaN(air)?'':', ambient '+air+'°C'));
+  renderVerdict(pan);
+  drawChart();
+});
+
+function renderVerdict(pan){
+  const v = $('verdict');
+  let html, hot = false;
+  if (pan < 40)       html = 'Pan at <b>'+pan+'°C</b>. That is a warm plate, not a cooker. The egg would simply have a lie-down. Keep waiting.';
+  else if (pan < 55)  html = '<b>'+pan+'°C</b> — getting somewhere. Whites won\u2019t set below <b>63°C</b>, but the oil is at least having a nice time.';
+  else if (pan < 63)  html = '<b>'+pan+'°C</b> — tantalisingly close. You\u2019re within striking distance of protein coagulation. Hold your nerve.';
+  else if (pan < 75)  { html = '<b>'+pan+'°C</b> — whites will slowly set at this temperature! It won\u2019t be quick, but it <b>will</b> be an egg. Crack it. Do it. 🔥'; hot = true; }
+  else                { html = '<b>'+pan+'°C</b>?! Either you have engineered a solar concentrator or that thermometer needs calibrating. Fry with confidence.'; hot = true; }
+  v.innerHTML = html;
+  v.classList.toggle('hot', hot);
+}
+
+function drawChart(){
+  const data = state.temps;
+  if (!data.length) return;
+  $('chartEmpty').style.display = 'none';
+  const c = $('tempChart'), ctx = c.getContext && c.getContext('2d');
+  if (!ctx) return;
+  c.classList.add('has-data');
+  const W = c.width, H = c.height, pad = 26;
+  ctx.clearRect(0,0,W,H);
+  const temps = data.map(d=>d.pan);
+  const min = Math.min(...temps, 20), max = Math.max(...temps, 70);
+  const x = i => data.length === 1 ? W/2 : pad + i*(W-pad*2)/(data.length-1);
+  const y = t => H - pad - (t-min)/(max-min || 1)*(H-pad*2);
+  // 63°C threshold line
+  if (63 >= min && 63 <= max){
+    ctx.strokeStyle = 'rgba(210,76,46,.6)'; ctx.setLineDash([5,5]); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad, y(63)); ctx.lineTo(W-pad, y(63)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(210,76,46,.9)'; ctx.font = '11px IBM Plex Mono';
+    ctx.fillText('63°C — whites set', pad+4, y(63)-5);
+  }
+  // line
+  ctx.strokeStyle = '#f5a623'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  data.forEach((d,i)=> i ? ctx.lineTo(x(i),y(d.pan)) : ctx.moveTo(x(i),y(d.pan)));
+  ctx.stroke();
+  // dots + labels
+  data.forEach((d,i)=>{
+    ctx.fillStyle = '#f5a623';
+    ctx.beginPath(); ctx.arc(x(i),y(d.pan),4,0,7); ctx.fill();
+    ctx.fillStyle = '#f6f1e4'; ctx.font = '11px IBM Plex Mono';
+    ctx.fillText(d.pan+'°', x(i)-10, y(d.pan)-9);
+  });
+}
+
+// ---------- FRY TIMER ----------
+const phases = [
+  {at: 0,   label: 'Sizzle check — listening for optimism'},
+  {at: 60,  label: 'Whites clouding (in theory)'},
+  {at: 240, label: 'Edges setting — the long game'},
+  {at: 600, label: 'Verdict time. Is it… an egg?'}
+];
+let tick = null;
+
+$('startBtn').addEventListener('click', () => {
+  if (state.frying){
+    // pause
+    clearInterval(tick); state.frying = false;
+    $('startBtn').textContent = 'Resume';
+    $('fryState').textContent = 'Paused';
+    addLog('Fry paused at ' + fmt(state.elapsed) + '. The egg rests.');
+    return;
+  }
+  state.frying = true;
+  $('startBtn').textContent = 'Pause';
+  $('fryState').textContent = 'FRYING';
+  if (state.elapsed === 0) addLog('🥚 Egg cracked. The fry has begun.');
+  else addLog('Fry resumed.');
+  tick = setInterval(() => {
+    state.elapsed++;
+    $('timer').textContent = fmt(state.elapsed);
+    updatePhases();
+    updateEgg();
+  }, 1000);
+});
+
+$('resetBtn').addEventListener('click', () => {
+  clearInterval(tick);
+  state.frying = false; state.elapsed = 0;
+  $('timer').textContent = '00:00';
+  $('startBtn').textContent = 'Crack the egg';
+  $('fryState').textContent = 'Standing by';
+  $('phaseLabel').textContent = 'Crack when ready. The decking is watching.';
+  document.querySelectorAll('#phaseTrack i').forEach(i=>i.classList.remove('on'));
+  $('eggWhite').setAttribute('opacity','0.06');
+  $('eggYolk').setAttribute('opacity','0.35');
+  $('sizzle').setAttribute('opacity','0');
+  addLog('Timer reset. Fresh egg, fresh hopes.');
+});
+
+function fmt(s){
+  const m = String(Math.floor(s/60)).padStart(2,'0');
+  return m + ':' + String(s%60).padStart(2,'0');
+}
+
+function updatePhases(){
+  const bars = document.querySelectorAll('#phaseTrack i');
+  let current = phases[0];
+  phases.forEach((p,i)=>{
+    if (state.elapsed >= p.at){ bars[i].classList.add('on'); current = p; }
+  });
+  if ($('phaseLabel').textContent !== current.label){
+    $('phaseLabel').textContent = current.label;
+    if (state.elapsed > 0) addLog('Phase: ' + current.label);
+  }
+}
+
+function updateEgg(){
+  // whites opacify over 10 minutes; yolk brightens
+  const p = Math.min(state.elapsed / 600, 1);
+  $('eggWhite').setAttribute('opacity', (0.06 + p*0.9).toFixed(2));
+  $('eggYolk').setAttribute('opacity', (0.35 + p*0.65).toFixed(2));
+  $('sizzle').setAttribute('opacity', state.elapsed > 5 ? '0.6' : '0');
+}
+
+// ---------- PHOTOS ----------
+const drop = $('photoDrop'), photoInput = $('photoInput'), photoStatus = $('photoStatus');
+
+function setStatus(msg, isErr){
+  photoStatus.textContent = msg;
+  photoStatus.classList.toggle('err', !!isErr);
+  if (msg) setTimeout(() => { if (photoStatus.textContent === msg) photoStatus.textContent = ''; }, 4000);
+}
+
+function addShots(fileList){
+  const files = [...fileList].filter(f => f && f.type && f.type.startsWith('image/'));
+  if (!files.length){ setStatus('That didn\u2019t look like an image — try a photo file (JPG, PNG, HEIC).', true); return; }
+  files.forEach(file => {
+    const stamp = state.elapsed > 0 ? 'fry +' + fmt(state.elapsed) : now();
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const div = document.createElement('div');
+        div.className = 'shot';
+        const img = document.createElement('img');
+        img.src = ev.target.result;
+        img.alt = 'Progress shot';
+        img.onerror = () => { div.remove(); setStatus('Browser couldn\u2019t render that image format.', true); };
+        const span = document.createElement('span');
+        span.className = 'stamp';
+        span.textContent = stamp;
+        div.append(img, span);
+        $('gallery').prepend(div);
+        state.shots++;
+        $('shotCount').textContent = state.shots + ' shot' + (state.shots===1?'':'s');
+        addLog('📸 Progress shot captured (' + (state.elapsed>0 ? 'fry +'+fmt(state.elapsed) : 'pre-fry') + ')');
+        setStatus('Shot added ✓');
+      } catch(err){ setStatus('Something went wrong adding that photo: ' + err.message, true); }
+    };
+    reader.onerror = () => setStatus('Couldn\u2019t read that file — try another shot.', true);
+    reader.readAsDataURL(file);
+  });
+}
+
+// Route 1: click / keyboard on the dropzone
+drop.addEventListener('click', () => photoInput.click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); photoInput.click(); } });
+photoInput.addEventListener('change', e => { addShots(e.target.files); e.target.value = ''; });
+
+// Route 2: drag and drop
+['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('dragging'); }));
+['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('dragging'); }));
+drop.addEventListener('drop', e => { if (e.dataTransfer && e.dataTransfer.files.length) addShots(e.dataTransfer.files); });
+
+// Route 3: paste an image anywhere on the page
+document.addEventListener('paste', e => {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  const imgs = [...items].filter(i => i.type.startsWith('image/')).map(i => i.getAsFile()).filter(Boolean);
+  if (imgs.length) addShots(imgs);
+});
+
+// ---------- COPY SUMMARY ----------
+$('copyLog').addEventListener('click', () => {
+  const maxPan = state.temps.length ? Math.max(...state.temps.map(d=>d.pan)) : null;
+  const lines = [
+    '🍳 SOLAR FRY REPORT — ' + new Date().toLocaleDateString('en-GB'),
+    'Fry duration: ' + fmt(state.elapsed),
+    maxPan !== null ? 'Peak pan temp: ' + maxPan + '°C' + (maxPan >= 63 ? ' (whites-setting territory!)' : ' (valiant effort)') : 'Peak pan temp: unrecorded',
+    'Progress shots: ' + state.shots,
+    '',
+    'Event log:',
+    ...state.events.slice().reverse().map(e => '  ' + e.time + '  ' + e.msg)
+  ].join('\n');
+  navigator.clipboard.writeText(lines).then(()=>{
+    $('copyLog').textContent = 'Copied ✓';
+    setTimeout(()=> $('copyLog').textContent = 'Copy summary', 1800);
+  });
+});
+</script>
+</body>
+</html>
